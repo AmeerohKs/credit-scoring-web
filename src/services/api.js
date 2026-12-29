@@ -32,3 +32,32 @@ export async function fetchPortfolioSummary() {
   }
   return response.json();
 }
+
+export async function fetchCoopRules(coopId = "default") {
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/rules/${encodeURIComponent(coopId)}`
+  );
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || "ไม่สามารถดึงข้อมูลเกณฑ์ระเบียบสหกรณ์ได้");
+  }
+  return response.json();
+}
+
+export async function updateCoopRules(coopId, rulesPayload) {
+  const response = await fetch(
+    `${API_BASE_URL}/api/v1/rules/${encodeURIComponent(coopId)}`,
+    {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(rulesPayload),
+    }
+  );
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || "ไม่สามารถบันทึกเกณฑ์ระเบียบสหกรณ์ได้");
+  }
+  return response.json();
+}

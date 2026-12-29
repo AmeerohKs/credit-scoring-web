@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Calculator, RotateCcw } from "lucide-react";
 
 const INITIAL_FORM = {
+  coop_id: "default",
   age: 35,
   monthly_income: 35000,
   family_members: 3,
@@ -37,6 +38,7 @@ export default function CreditForm({ onSubmit, isLoading }) {
   const handleSubmit = (e) => {
     e.preventDefault();
     const payload = {
+      coop_id: (formData.coop_id || "").trim() || "default",
       age: Number(formData.age),
       monthly_income: Number(formData.monthly_income),
       family_members: Number(formData.family_members),
@@ -71,6 +73,23 @@ export default function CreditForm({ onSubmit, isLoading }) {
           <RotateCcw className="w-4 h-4" />
           ล้างค่าเริ่มต้น
         </button>
+      </div>
+
+      <div className="bg-slate-50 border border-slate-200 rounded-md p-4 mb-5">
+        <label className="block text-sm font-semibold text-[#0B2545] mb-1">
+          รหัสระเบียบสหกรณ์ที่ใช้ประเมิน (coop_id)
+        </label>
+        <input
+          type="text"
+          name="coop_id"
+          value={formData.coop_id}
+          onChange={handleChange}
+          placeholder="เช่น default หรือ coop-1"
+          className="w-full sm:max-w-xs rounded-md border border-slate-300 px-3 py-2 text-sm bg-white focus:border-teal-600 focus:outline-none"
+        />
+        <p className="text-xs text-slate-500 mt-1">
+          หากระบุรหัสที่ยังไม่ได้ตั้งค่าไว้ ระบบจะใช้เกณฑ์มาตรฐาน (default) และแจ้งให้ทราบบนหน้าผลลัพธ์
+        </p>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
