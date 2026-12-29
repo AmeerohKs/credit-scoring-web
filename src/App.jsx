@@ -195,7 +195,7 @@ export default function App() {
         ) : activePage === "dashboard" ? (
           <PortfolioDashboard />
         ) : (
-          <RulesSettings />
+          <RulesSettings coopId="default" />
         )}
       </main>
     </div>

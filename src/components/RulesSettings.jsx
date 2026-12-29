@@ -57,8 +57,9 @@ function mapToApi(form) {
   };
 }
 
-export default function RulesSettings() {
-  const [targetCoopId, setTargetCoopId] = useState("default");
+export default function RulesSettings({ coopId = "default" }) {
+  const initialCoopId = coopId.trim() || "default";
+  const [targetCoopId, setTargetCoopId] = useState(initialCoopId);
   const [rules, setRules] = useState(EMPTY_RULES);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -85,12 +86,14 @@ export default function RulesSettings() {
 
   useEffect(() => {
     let cancelled = false;
-    fetchCoopRules("default")
+    const cleanId = coopId.trim() || "default";
+    fetchCoopRules(cleanId)
       .then((data) => {
         if (cancelled) return;
+        setTargetCoopId(cleanId);
         setRules({
           ...mapFromApi(data),
-          coop_id: "default",
+          coop_id: cleanId,
         });
       })
       .catch((err) => {
@@ -106,7 +109,7 @@ export default function RulesSettings() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [coopId]);
 
   const handleFieldChange = (field, value) => {
     setRules((prev) => ({ ...prev, [field]: value }));
@@ -209,6 +212,15 @@ export default function RulesSettings() {
         <p className="text-xs text-slate-500 mt-2">
           หากระบุรหัสสหกรณ์ใหม่ที่ยังไม่มีในระบบ ระบบจะดึงค่าเริ่มต้นจากชุดมาตรฐาน (default) มาให้แก้ไขและบันทึกแยกได้ทันที
         </p>
+      </div>
+
+      {/* คำเตือนสำคัญเรื่อง Data Drift */}
+      <div className="bg-amber-50 border border-amber-200 border-l-4 border-l-amber-500 rounded-md p-4 flex items-start gap-3 text-sm text-amber-900">
+        <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+        <div>
+          <strong className="font-semibold">คำเตือนด้านโมเดล (Data Drift):</strong>{" "}
+          การปรับเกณฑ์ด่านแรกให้เข้มงวดขึ้นหรือหลวมลงอย่างมีนัยสำคัญจะทำให้กลุ่มผู้กู้ที่ส่งเข้า AI เปลี่ยนไป ควรประเมินค่า Optimal Threshold หรือเทรนโมเดลใหม่เป็นระยะ
+        </div>
       </div>
 
       {/* แจ้งเตือนข้อผิดพลาด */}
