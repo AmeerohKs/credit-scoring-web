@@ -1,4 +1,16 @@
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000";
+const API_KEY = import.meta.env.VITE_API_KEY || "";
+
+function buildHeaders() {
+  const headers = {
+    "Content-Type": "application/json",
+  };
+  if (API_KEY) {
+    headers["X-API-Key"] = API_KEY;
+  }
+  return headers;
+}
 
 export async function checkApiHealth() {
   const response = await fetch(`${API_BASE_URL}/health`);
@@ -11,9 +23,7 @@ export async function checkApiHealth() {
 export async function evaluateCreditApplication(payload) {
   const response = await fetch(`${API_BASE_URL}/api/v1/evaluate-credit`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
+    headers: buildHeaders(),
     body: JSON.stringify(payload),
   });
 
@@ -26,16 +36,22 @@ export async function evaluateCreditApplication(payload) {
 }
 
 export async function fetchPortfolioSummary() {
-  const response = await fetch(`${API_BASE_URL}/api/v1/portfolio-summary`);
+  const response = await fetch(`${API_BASE_URL}/api/v1/portfolio-summary`, {
+    headers: buildHeaders(),
+  });
   if (!response.ok) {
-    throw new Error("ไม่สามารถดึงข้อมูลสรุปพอร์ตสินเชื่อได้");
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.detail || "ไม่สามารถดึงข้อมูลสรุปพอร์ตสินเชื่อได้");
   }
   return response.json();
 }
 
 export async function fetchCoopRules(coopId = "default") {
   const response = await fetch(
-    `${API_BASE_URL}/api/v1/rules/${encodeURIComponent(coopId)}`
+    `${API_BASE_URL}/api/v1/rules/${encodeURIComponent(coopId)}`,
+    {
+      headers: buildHeaders(),
+    }
   );
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
@@ -49,9 +65,7 @@ export async function updateCoopRules(coopId, rulesPayload) {
     `${API_BASE_URL}/api/v1/rules/${encodeURIComponent(coopId)}`,
     {
       method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: buildHeaders(),
       body: JSON.stringify(rulesPayload),
     }
   );
