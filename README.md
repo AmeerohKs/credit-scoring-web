@@ -1,6 +1,6 @@
 # Islamic Credit Scoring Web Application (Frontend)
 
-เว็บแอปพลิเคชันส่วนหน้า (Frontend) สำหรับระบบสนับสนุนการตัดสินใจและประเมินความเสี่ยงสินเชื่อสหกรณ์อิสลาม พัฒนาด้วย React, Vite และ Tailwind CSS โดยเชื่อมต่อข้อมูลและประมวลผลผ่าน REST API ของระบบหลังบ้าน (FastAPI)
+เว็บแอปพลิเคชันส่วนหน้า (Frontend) สำหรับระบบสนับสนุนการตัดสินใจและประเมินความเสี่ยงสินเชื่อสหกรณ์อิสลาม พัฒนาด้วย React, Vite และ Tailwind CSS โดยเชื่อมต่อข้อมูลและประมวลผลผ่าน REST API ของระบบหลังบ้าน (FastAPI) รองรับการตั้งค่าเกณฑ์ระเบียบแยกตามรหัสสหกรณ์ (`coop_id`) และการยืนยันตัวตนด้วย API Key
 
 ## โครงสร้างโปรเจกต์
 
@@ -9,14 +9,17 @@ credit-scoring-web/
 ├── public/
 ├── src/
 │   ├── components/
-│   │   ├── CreditForm.jsx          # ฟอร์มกรอกข้อมูลผู้ขอสินเชื่อและรายละเอียดคำขอ
-│   │   ├── EvaluationResult.jsx    # หน้าแสดงผลลัพธ์ 3 แท็บ (สรุปผล, ปัจจัย SHAP, รายงาน)
-│   │   └── PortfolioDashboard.jsx  # หน้าแดชบอร์ดสถิติภาพรวมพอร์ตสินเชื่อ
+│   │   ├── CreditForm.jsx          # ฟอร์มกรอกข้อมูลผู้ขอสินเชื่อและระบุ coop_id
+│   │   ├── EvaluationResult.jsx    # หน้าแสดงผลลัพธ์ ป้ายเกณฑ์ที่ใช้ ปัจจัย SHAP และรายงาน .txt
+│   │   ├── LoginPage.jsx           # หน้าเข้าสู่ระบบ (Demo: officer / admin)
+│   │   ├── PortfolioDashboard.jsx  # หน้าแดชบอร์ดสถิติภาพรวมพอร์ตสินเชื่อ
+│   │   └── RulesSettings.jsx       # หน้าตั้งค่าเกณฑ์ระเบียบสหกรณ์และคำเตือน Data Drift
 │   ├── services/
-│   │   └── api.js                  # โมดูลจัดการการรับ-ส่งข้อมูลกับ Backend API
+│   │   └── api.js                  # โมดูลจัดการรับ-ส่งข้อมูล API พร้อม Header X-API-Key
 │   ├── App.jsx                     # โครงสร้างหน้าเว็บหลักและเมนูนำทาง
 │   ├── index.css                   # ตั้งค่า Tailwind CSS และฟอนต์
 │   └── main.jsx
+├── .env.example                    # ตัวอย่างตัวแปรสภาพแวดล้อมสำหรับเชื่อมต่อ Backend API
 ├── index.html
 ├── package.json
 ├── vite.config.js
@@ -33,12 +36,16 @@ npm install
 
 ## การตั้งค่าและเปิดใช้งานระบบ
 
-1. ตรวจสอบ URL ของ Backend API ในไฟล์ `src/services/api.js` (ค่าเริ่มต้นตั้งไว้ที่ `http://127.0.0.1:8000`)
+1. คัดลอกไฟล์ `.env.example` เป็น `.env` (ไฟล์ `.env` ถูกกำหนดไว้ใน `.gitignore` แล้ว) และตั้งค่าตัวแปรให้ตรงกับเซิร์ฟเวอร์ Backend:
+```env
+VITE_API_BASE_URL=http://127.0.0.1:8000
+VITE_API_KEY=change-this-to-a-strong-random-key
+```
 2. เปิดเซิร์ฟเวอร์ Backend API (FastAPI) ให้พร้อมทำงานก่อน จากนั้นสั่งรันหน้าเว็บแอปพลิเคชันด้วยคำสั่ง:
 ```bash
 npm run dev
 ```
-3. เปิดเบราว์เซอร์ไปที่ `http://localhost:5173` ตรวจสอบแถบสถานะมุมซ้ายล่างของเมนูว่าแสดงข้อความ "เชื่อมต่อปกติ"
+3. เปิดเบราว์เซอร์ไปที่ `http://localhost:5173` เข้าสู่ระบบด้วยบัญชีทดลอง (`officer / 123456` หรือ `admin / admin123`) และตรวจสอบแถบสถานะมุมซ้ายล่างของเมนูว่าแสดงข้อความ "เชื่อมต่อปกติ"
 
 ## ชุดข้อมูลทดสอบระบบ (Test Cases)
 
